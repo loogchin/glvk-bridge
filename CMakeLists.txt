@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.20)
+project(glvk_bridge LANGUAGES CXX C)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)   # dlsym hook ต้องการ tail call (-O2)
+endif()
+
+find_package(Vulkan REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(DEPS REQUIRED IMPORTED_TARGET wayland-client wayland-egl egl libdrm)
+# ไม่ลิงก์ libGL: ฟังก์ชัน GL ทั้งหมดโหลดผ่าน eglGetProcAddress (ใช้ได้ทั้ง GL และ GLES)
+
+add_library(glvk SHARED src/hooks.cpp src/bridge.cpp src/vk_bridge.cpp)
+target_link_libraries(glvk PRIVATE Vulkan::Vulkan PkgConfig::DEPS ${CMAKE_DL_LIBS})
+set_target_properties(glvk PROPERTIES CXX_VISIBILITY_PRESET hidden)
+target_compile_options(glvk PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
+target_compile_definitions(glvk PRIVATE WL_EGL_PLATFORM EGL_NO_X11 VK_USE_PLATFORM_WAYLAND_KHR)
+target_link_options(glvk PRIVATE -Wl,--no-undefined)
+
+option(GLVK_BUILD_TEST "Build the smoke test" OFF)
+if(GLVK_BUILD_TEST)
+  pkg_check_modules(GLES REQUIRED IMPORTED_TARGET glesv2)
+  add_executable(glvk_smoke test/smoke.cpp)
+  target_link_libraries(glvk_smoke PRIVATE PkgConfig::DEPS PkgConfig::GLES)
+endif()
