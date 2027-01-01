@@ -1,0 +1,2 @@
+/usr/local/lib32/libglvk.so
+/usr/local/bin/makobridge
