@@ -2,74 +2,53 @@
 #include "common.hpp"
 #include "vk_bridge.hpp"
 #include <GL/glcorearb.h>
-#include <vector>
 
 namespace glvk {
 
-enum class Backend { Egl, Glx };
-
-// ตรวจสอบเวอร์ชัน GL >= 3.0 และ extension GL_EXT_memory_object_fd / GL_EXT_semaphore_fd
-struct GlCaps {
-    bool supported = false;
-    bool hasBgra8 = false;
-    bool hasUuid = false;
-    uint8_t uuid[16] = {};
-    int major = 0;
-    int minor = 0;
-};
-
-GlCaps queryGlCaps(Backend backend);
-
-// สถานะต่อหนึ่ง window surface ของเกม (รองรับทั้ง Wayland/EGL และ X11/GLX)
+// Per-window state for EGL on Wayland or X11/XWayland
 struct Surface {
-    Backend backend = Backend::Egl;
-
-    // EGL / Wayland state
     EGLDisplay display = EGL_NO_DISPLAY;
-    EGLConfig config = nullptr;
-    std::vector<EGLint> attribs;
-    wl_display* wlDisplay = nullptr;
-    wl_egl_window* gameWindow = nullptr;   // ของเกม (อ่านขนาดอย่างเดียว)
-    wl_surface* dummySurface = nullptr;    // surface ลับ ไม่มี role ไม่เคย commit
+    bool isX11 = false;
+
+    // Wayland
+    wl_egl_window* gameWindow = nullptr;      // owned by app (read size only)
+    wl_surface* dummySurface = nullptr;       // hidden surface with no role, never committed
     wl_egl_window* dummyWindow = nullptr;
-    EGLSurface egl = EGL_NO_SURFACE;       // handle ที่เกมได้รับ (ชี้ไป dummy)
-    bool glChecked = false;
 
-    // GLX / X11 state
-    Display* xDisplay = nullptr;
-    GLXDrawable glxDrawable = 0;
-    Window xParent = 0;
-    Window xChild = 0;                     // borderless override_redirect child window
-    int childW = 0, childH = 0;
+    // X11 / XWayland
+    _XDisplay* xGameDpy = nullptr;            // app Display (GL thread only)
+    _XDisplay* xVkDpy = nullptr;              // dedicated Display for Vulkan (thread-safe)
+    unsigned long gameXWin = 0;
+    unsigned long dummyXWin = 0;
+    unsigned long dummyColormap = 0;
 
+    EGLSurface egl = EGL_NO_SURFACE;          // handle returned to app (backed by dummy)
     std::unique_ptr<VkBridge> vk;
 
-    // ทรัพยากร GL ผูกกับ context (kSlots = 4 ring buffer)
-    void* context = nullptr;               // EGLContext หรือ GLXContext
+    // GL resources bound to context
+    EGLContext context = EGL_NO_CONTEXT;
     int width = 0, height = 0;
-    GLenum glInternalFormat = GL_RGBA8;
-    GLuint memObjs[kSlots] = {};
+    EGLImageKHR images[kSlots] = {};
     GLuint textures[kSlots] = {};
     GLuint fbos[kSlots] = {};
-    GLuint glDoneSems[kSlots] = {};
-    GLuint vkDoneSems[kSlots] = {};
-    uint64_t frameCounter = 0;
+    uint32_t next = 0;
     bool broken = false;
 
     ~Surface();
-    bool initVulkan(const GlCaps& caps);
     void captureAndPresent();
     void releaseGl();
-    // ต้องเรียกบน thread ที่ EGL surface นี้ current อยู่
+    // must be called on the thread where this surface is current
     void resizeDummy(int w, int h);
 
 private:
     bool createGl(int w, int h);
 };
 
-std::unique_ptr<Surface> createEglSurface(EGLDisplay, wl_display*, EGLConfig,
-                                          wl_egl_window*, const EGLint* attribs);
-std::unique_ptr<Surface> createGlxSurface(Display* dpy, GLXDrawable drawable, Window parentWin);
-void destroyX11ChildWindow(Display* dpy, Window win);
+std::unique_ptr<Surface> createSurface(EGLDisplay, wl_display*, EGLConfig,
+                                       wl_egl_window*, const EGLint* attribs);
+#ifdef GLVK_ENABLE_X11
+std::unique_ptr<Surface> createSurfaceX11(EGLDisplay, _XDisplay*, EGLConfig,
+                                          unsigned long xWin, const EGLint* attribs);
+#endif
 
 } // namespace glvk

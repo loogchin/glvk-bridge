@@ -1,7 +1,0 @@
-/home/current/Downloads/glvk/build/CMakeFiles/glvk.dir
-/home/current/Downloads/glvk/build/CMakeFiles/edit_cache.dir
-/home/current/Downloads/glvk/build/CMakeFiles/rebuild_cache.dir
-/home/current/Downloads/glvk/build/CMakeFiles/list_install_components.dir
-/home/current/Downloads/glvk/build/CMakeFiles/install.dir
-/home/current/Downloads/glvk/build/CMakeFiles/install/local.dir
-/home/current/Downloads/glvk/build/CMakeFiles/install/strip.dir
