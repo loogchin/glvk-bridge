@@ -49,7 +49,7 @@ void barrier(VkCommandBuffer cmd, VkImage image,
 }
 
 VkPresentModeKHR choosePresentMode(VkPhysicalDevice p, VkSurfaceKHR s) {
-    VkPresentModeKHR want = VK_PRESENT_MODE_MAILBOX_KHR; // default: falls back to FIFO if unsupported by the driver
+    VkPresentModeKHR want = VK_PRESENT_MODE_FIFO_KHR;
     if (const char* e = std::getenv("GLVK_PRESENT_MODE")) {
         if (!std::strcmp(e, "fifo")) want = VK_PRESENT_MODE_FIFO_KHR;
         else if (!std::strcmp(e, "mailbox")) want = VK_PRESENT_MODE_MAILBOX_KHR;

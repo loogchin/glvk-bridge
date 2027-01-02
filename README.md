@@ -37,7 +37,7 @@ For MAKO, create a profile in `mako-ui` matching the game process name (or overr
 | `GLVK_DISABLE` | `0` | Set to `1` to disable the bridge |
 | `GLVK_NO_X11` | `0` | Set to `1` to disable EGL-X11 and GLX |
 | `GLVK_NO_GLX` | `0` | Set to `1` to disable GLX only |
-| `GLVK_PRESENT_MODE` | `mailbox` | `fifo`, `mailbox`, or `immediate` (falls back to `fifo` if unsupported) |
+| `GLVK_PRESENT_MODE` | `fifo` | `fifo`, `mailbox`, or `immediate` |
 | `GLVK_DEVICE` | auto | Select Vulkan physical device index `N` |
 | `GLVK_LOW_LATENCY` | `0` | `1` = wait for GPU fence after present, `0` = overlap CPU/GPU work |
 | `GLVK_ASYNC_PRESENT` | `1` | `1` = run `vkAcquire`/`vkQueueSubmit`/`vkQueuePresentKHR` on a worker thread |
