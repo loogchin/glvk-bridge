@@ -83,3 +83,7 @@ Arch / CachyOS:
 - ไม่จัดการ conditional rendering ที่ค้างข้าม swap
 - `eglSwapInterval` / `glXSwapIntervalEXT` ของเกมไม่มีผลต่อ present mode
 - preload อื่นที่ hook `dlsym` (เช่น overlay บางตัว) อาจชนกัน
+
+## AI Disclosure
+
+This project was developed with AI (LLM) assistance for design, coding, debugging, and documentation. All builds and runtime tests were executed on real hardware by the maintainer.
